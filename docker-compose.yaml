@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ecom-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ecom
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+  valkey:
+    container_name: "valkey"
+    image: valkey/valkey:latest
+    command: valkey-server --requirepass ${VALKEY_PASSWORD}
+    ports:
+      - "6379:6379"
+  web:
+    container_name: "valkeyapi"
+    build:
+      context: .
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:
