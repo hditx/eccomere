@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 
+	valkeyadapter "github.com/hditx/eccomere/internal/adapters/valkey"
 	"github.com/hditx/eccomere/internal/env"
 	"github.com/jackc/pgx/v5"
 )
@@ -31,9 +32,21 @@ func main() {
 
 	logger.Info("Connected to database", "dsn", cfg.db.dsn)
 
+	valkeyClient, err := valkeyadapter.NewClient(valkeyadapter.Config{
+		Addr:     env.GetString("VALKEY_ADDR", "localhost:6379"),
+		Password: env.GetString("VALKEY_PASSWORD", ""),
+	})
+	if err != nil {
+		panic(err)
+	}
+	defer valkeyClient.Close()
+
+	logger.Info("Connected to Valkey", "addr", env.GetString("VALKEY_ADDR", "localhost:6379"))
+
 	api := application{
 		config: cfg,
 		db:     conn,
+		cache:  valkeyadapter.NewCache(valkeyClient),
 	}
 
 	if err := api.run(api.mount()); err != nil {

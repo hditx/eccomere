@@ -11,7 +11,6 @@ import (
 	"github.com/hditx/eccomere/internal/orders"
 	"github.com/hditx/eccomere/internal/products"
 	"github.com/jackc/pgx/v5"
-	"github.com/valkey-io/valkey-go"
 )
 
 func (app *application) mount() http.Handler {
@@ -27,8 +26,6 @@ func (app *application) mount() http.Handler {
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("All good"))
 	})
-	valkeyClient := valkey.NewClient("localhost:6379")
-	cache := valkey.NewCacheStoreFn(valkeyClient)
 	productService := products.NewService(repo.New(app.db))
 	productHandler := products.NewHandler(productService)
 	r.Get("/products", productHandler.ListProducts)
@@ -56,6 +53,7 @@ func (app *application) run(h http.Handler) error {
 type application struct {
 	config config
 	db     *pgx.Conn
+	cache  orders.Cache
 }
 
 type config struct {

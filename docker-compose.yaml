@@ -22,6 +22,12 @@ services:
       context: .
     ports:
       - "8080:8080"
+    environment:
+      VALKEY_ADDR: valkey:6379
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:-}
+    depends_on:
+      - valkey
+      - postgres
 
 volumes:
   postgres-data:
